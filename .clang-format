@@ -1,0 +1,46 @@
+---
+# clang-format configuration for ArrayButtons Arduino library
+# Matches the existing code style: tabs, Allman-adjacent braces, 4-width indent
+
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Indentation: tabs (Arduino/embedded standard)
+UseTab: ForIndentation
+TabWidth: 4
+IndentWidth: 4
+
+# Brace style
+BreakBeforeBraces: Attach
+
+# Line length (generous for embedded readability)
+ColumnLimit: 100
+
+# Spaces
+SpaceBeforeParens: Never
+SpaceAfterCStyleCast: false
+SpacesInAngles: false
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+SpaceInEmptyParentheses: false
+
+# Keep inline short functions on one line (matches existing .h style)
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+
+# Constructor initializers
+ConstructorInitializerAllOnOneLineOrOnePerLine: false
+BreakConstructorInitializersBeforeComma: false
+
+# Include sorting
+SortIncludes: CaseSensitive
+IncludeBlocks: Preserve
+
+# Comments
+ReflowComments: false
+
+# Pointer alignment
+PointerAlignment: Right
+
+# Access modifier indentation (public/private/protected)
+AccessModifierOffset: -4

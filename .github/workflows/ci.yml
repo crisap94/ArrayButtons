@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - main
+      - "claude/**"
+  pull_request:
+    branches:
+      - master
+      - main
+
+jobs:
+  # ─────────────────────────────────────────────────
+  # 1. Arduino Library Lint (arduino-lint)
+  # ─────────────────────────────────────────────────
+  arduino-lint:
+    name: Arduino Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: arduino-lint
+        uses: arduino/arduino-lint-action@v1
+        with:
+          library-manager: update
+          compliance: strict
+          project-type: library
+
+  # ─────────────────────────────────────────────────
+  # 2. C++ Static Analysis (cppcheck)
+  # ─────────────────────────────────────────────────
+  cppcheck:
+    name: Static Analysis (cppcheck)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+
+      - name: Run cppcheck
+        run: |
+          cppcheck \
+            --enable=warning,style,performance,portability \
+            --suppress=missingIncludeSystem \
+            --suppress=unusedFunction \
+            --language=c++ \
+            --std=c++11 \
+            --error-exitcode=1 \
+            --template="{file}:{line}: [{severity}] {message} ({id})" \
+            ArrayButtons.cpp ArrayButtons.h
+
+  # ─────────────────────────────────────────────────
+  # 3. Code Formatting (clang-format)
+  # ─────────────────────────────────────────────────
+  format:
+    name: Code Format (clang-format)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+
+      - name: Check formatting
+        run: |
+          clang-format --dry-run --Werror \
+            ArrayButtons.cpp \
+            ArrayButtons.h \
+            examples/ArrayButtons/ArrayButtons.ino
+
+  # ─────────────────────────────────────────────────
+  # 4. Version Consistency Check
+  # ─────────────────────────────────────────────────
+  version-check:
+    name: Version Consistency
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check version consistency
+        run: bash scripts/check-version.sh
+
+  # ─────────────────────────────────────────────────
+  # 5. Compile on multiple Arduino boards
+  # ─────────────────────────────────────────────────
+  compile:
+    name: Compile – ${{ matrix.board.name }}
+    runs-on: ubuntu-latest
+    needs: [arduino-lint, cppcheck]
+    strategy:
+      fail-fast: false
+      matrix:
+        board:
+          - name: Arduino Uno
+            fqbn: arduino:avr:uno
+          - name: Arduino Nano (ATmega168)
+            fqbn: arduino:avr:nano:cpu=atmega168
+          - name: Arduino Nano (ATmega328)
+            fqbn: arduino:avr:nano:cpu=atmega328
+          - name: Arduino Mega 1280
+            fqbn: arduino:avr:mega:cpu=atmega1280
+          - name: Arduino Mega 2560
+            fqbn: arduino:avr:mega:cpu=atmega2560
+          - name: Arduino Leonardo
+            fqbn: arduino:avr:leonardo
+          - name: Arduino Micro
+            fqbn: arduino:avr:micro
+          - name: Arduino Due
+            fqbn: arduino:sam:arduino_due_x
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compile sketch
+        uses: arduino/compile-sketches@v1
+        with:
+          fqbn: ${{ matrix.board.fqbn }}
+          sketch-paths: |
+            - examples/ArrayButtons
+          libraries: |
+            - source-path: ./
+          verbose: true

@@ -1,0 +1,15 @@
+# cppcheck project configuration for ArrayButtons
+# Suppresses false positives common in Arduino/embedded C++ code
+
+[suppress]
+# Arduino.h and WProgram.h are not available in the CI environment
+missingIncludeSystem
+
+# millis(), analogRead(), etc. are provided by the Arduino runtime
+missingInclude
+
+# Embedded libraries often have functions unused by the library itself
+unusedFunction
+
+# Arduino's 'boolean' typedef is not standard C++
+unknownMacro
